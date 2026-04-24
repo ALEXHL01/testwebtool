@@ -1,0 +1,298 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>简阅 - 极简阅读器</title>
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body data-theme="light">
+    <header class="topbar" id="topbar">
+        <div class="topbar-left">
+            <button class="btn-icon" id="btnSidebar" title="目录">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <line x1="3" y1="12" x2="21" y2="12"></line>
+                    <line x1="3" y1="6" x2="21" y2="6"></line>
+                    <line x1="3" y1="18" x2="21" y2="18"></line>
+                </svg>
+            </button>
+            <span class="app-title">简阅</span>
+            <span class="book-title" id="bookTitle"></span>
+        </div>
+        <div class="topbar-right">
+            <button class="btn-icon" id="btnBookmark" title="添加书签">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"></path>
+                </svg>
+            </button>
+            <button class="btn-icon" id="btnSettings" title="阅读设置">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <circle cx="12" cy="12" r="3"></circle>
+                    <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06A1.65 1.65 0 0 0 5 15.4a1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06A1.65 1.65 0 0 0 9 4.6a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"></path>
+                </svg>
+            </button>
+            <button class="btn-icon" id="btnOpenFile" title="打开文件">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
+                    <polyline points="14 2 14 8 20 8"></polyline>
+                </svg>
+            </button>
+        </div>
+    </header>
+
+    <aside class="sidebar" id="sidebar">
+        <div class="sidebar-tabs">
+            <button class="tab-btn active" data-tab="bookmarks">书签</button>
+            <button class="tab-btn" data-tab="marks">标记</button>
+        </div>
+        <div class="sidebar-content">
+            <div class="tab-panel active" id="panel-bookmarks">
+                <div class="empty-state" id="emptyBookmarks">
+                    <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" opacity="0.4">
+                        <path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"></path>
+                    </svg>
+                    <p>暂无书签</p>
+                </div>
+                <ul class="bookmark-list" id="bookmarkList"></ul>
+            </div>
+            <div class="tab-panel" id="panel-marks">
+                <div class="empty-state" id="emptyMarks">
+                    <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" opacity="0.4">
+                        <path d="M12 20h9"></path>
+                        <path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"></path>
+                    </svg>
+                    <p>暂无标记</p>
+                </div>
+                <ul class="mark-list" id="markList"></ul>
+            </div>
+        </div>
+    </aside>
+
+    <div class="overlay" id="overlay"></div>
+
+    <main class="main" id="main">
+        <div class="welcome" id="welcome">
+            <div class="welcome-content">
+                <div class="welcome-icon">
+                    <svg width="64" height="64" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.2">
+                        <path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"></path>
+                        <path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"></path>
+                    </svg>
+                </div>
+                <h1>简阅</h1>
+                <p class="welcome-desc">一款简洁、干净的本地阅读器<br>支持标记、划线与笔记</p>
+                <div class="welcome-actions">
+                    <button class="btn-primary" id="btnUpload">
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+                            <polyline points="17 8 12 3 7 8"></polyline>
+                            <line x1="12" y1="3" x2="12" y2="15"></line>
+                        </svg>
+                        选择文件
+                    </button>
+                    <p class="welcome-hint">支持 .txt / .epub / .pdf 格式，文件仅在本地处理</p>
+                </div>
+            </div>
+        </div>
+
+        <div class="reader" id="reader">
+            <div class="reader-content" id="readerContent"></div>
+        </div>
+    </main>
+
+    <div class="progress-bar" id="progressBar">
+        <div class="progress-fill" id="progressFill"></div>
+    </div>
+    <div class="progress-text" id="progressText">0%</div>
+
+    <div class="float-toolbar" id="floatToolbar">
+        <button class="toolbar-btn" data-action="highlight" title="高亮">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M9 11l3 3L22 4"></path>
+                <path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"></path>
+            </svg>
+            <span>高亮</span>
+        </button>
+        <button class="toolbar-btn" data-action="underline" title="划线">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M6 3v7a6 6 0 0 0 6 6 6 6 0 0 0 6-6V3"></path>
+                <line x1="4" y1="21" x2="20" y2="21"></line>
+            </svg>
+            <span>划线</span>
+        </button>
+        <button class="toolbar-btn" data-action="note" title="笔记">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"></path>
+                <path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"></path>
+            </svg>
+            <span>笔记</span>
+        </button>
+        <div class="toolbar-divider"></div>
+        <button class="toolbar-btn" data-action="color" data-color="yellow" title="黄色">
+            <span class="color-dot" style="background:#fbbf24"></span>
+        </button>
+        <button class="toolbar-btn" data-action="color" data-color="green" title="绿色">
+            <span class="color-dot" style="background:#4ade80"></span>
+        </button>
+        <button class="toolbar-btn" data-action="color" data-color="blue" title="蓝色">
+            <span class="color-dot" style="background:#60a5fa"></span>
+        </button>
+        <button class="toolbar-btn" data-action="color" data-color="pink" title="粉色">
+            <span class="color-dot" style="background:#f472b6"></span>
+        </button>
+    </div>
+
+    <div class="settings-panel" id="settingsPanel">
+        <div class="settings-header">
+            <h3>阅读设置</h3>
+            <button class="btn-icon btn-close" id="btnCloseSettings">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <line x1="18" y1="6" x2="6" y2="18"></line>
+                    <line x1="6" y1="6" x2="18" y2="18"></line>
+                </svg>
+            </button>
+        </div>
+        <div class="settings-body">
+            <div class="setting-group">
+                <label>主题</label>
+                <div class="theme-options">
+                    <button class="theme-btn active" data-theme="light">
+                        <span class="theme-preview" style="background:#ffffff;border-color:#e2e8f0"></span>
+                        <span>浅色</span>
+                    </button>
+                    <button class="theme-btn" data-theme="sepia">
+                        <span class="theme-preview" style="background:#f4ecd8;border-color:#d4c5a9"></span>
+                        <span>护眼</span>
+                    </button>
+                    <button class="theme-btn" data-theme="dark">
+                        <span class="theme-preview" style="background:#1e293b;border-color:#334155"></span>
+                        <span>深色</span>
+                    </button>
+                </div>
+            </div>
+            <div class="setting-group">
+                <label>字体</label>
+                <div class="font-options">
+                    <button class="font-btn active" data-font="system">系统默认</button>
+                    <button class="font-btn" data-font="serif">宋体</button>
+                    <button class="font-btn" data-font="sans">黑体</button>
+                </div>
+            </div>
+            <div class="setting-group">
+                <label>字号 <span id="fontSizeValue">18</span>px</label>
+                <input type="range" class="range-input" id="fontSizeRange" min="12" max="32" value="18">
+            </div>
+            <div class="setting-group">
+                <label>行高 <span id="lineHeightValue">1.8</span></label>
+                <input type="range" class="range-input" id="lineHeightRange" min="12" max="30" value="18">
+            </div>
+            <div class="setting-group">
+                <label>页边距 <span id="paddingValue">48</span>px</label>
+                <input type="range" class="range-input" id="paddingRange" min="16" max="96" value="48">
+            </div>
+            <div class="setting-group">
+                <label>帮助</label>
+                <button class="btn-text" id="btnRestartOnboarding" style="width:100%;justify-content:center;margin-top:4px;">重新查看功能引导</button>
+            </div>
+        </div>
+    </div>
+
+    <div class="modal" id="noteModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>添加笔记</h3>
+                <button class="btn-icon btn-close" id="btnCloseNote">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <line x1="18" y1="6" x2="6" y2="18"></line>
+                        <line x1="6" y1="6" x2="18" y2="18"></line>
+                    </svg>
+                </button>
+            </div>
+            <div class="modal-body">
+                <div class="note-preview" id="notePreview"></div>
+                <textarea class="note-input" id="noteInput" placeholder="写下你的想法..." rows="4"></textarea>
+            </div>
+            <div class="modal-footer">
+                <button class="btn-text" id="btnCancelNote">取消</button>
+                <button class="btn-primary" id="btnSaveNote">保存</button>
+            </div>
+        </div>
+    </div>
+
+    <div class="modal" id="bookmarkModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>添加书签</h3>
+                <button class="btn-icon btn-close" id="btnCloseBookmark">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <line x1="18" y1="6" x2="6" y2="18"></line>
+                        <line x1="6" y1="6" x2="18" y2="18"></line>
+                    </svg>
+                </button>
+            </div>
+            <div class="modal-body">
+                <input type="text" class="text-input" id="bookmarkInput" placeholder="书签备注（可选）">
+            </div>
+            <div class="modal-footer">
+                <button class="btn-text" id="btnCancelBookmark">取消</button>
+                <button class="btn-primary" id="btnSaveBookmark">保存</button>
+            </div>
+        </div>
+    </div>
+
+    <input type="file" id="fileInput" accept=".txt,.epub,.pdf" style="display:none">
+
+    <!-- ========== 新手引导 ========== -->
+    <div class="onboarding-overlay" id="onboardingOverlay">
+        <div class="onboarding-spotlight" id="onboardingSpotlight"></div>
+
+        <div class="onboarding-tooltip" id="onboardingTooltip">
+            <div class="onboarding-tooltip-inner">
+                <div class="onboarding-emoji" id="onboardingEmoji">💡</div>
+                <h4 class="onboarding-title" id="onboardingTitle">标题</h4>
+                <p class="onboarding-desc" id="onboardingDesc">描述文字</p>
+            </div>
+            <div class="onboarding-tooltip-arrow"></div>
+            <div class="onboarding-finger" id="onboardingFinger">
+                <svg width="32" height="32" viewBox="0 0 24 24" fill="currentColor">
+                    <path d="M9 11.24V7.5C9 6.12 10.12 5 11.5 5S14 6.12 14 7.5v3.74c1.21-.81 2-2.18 2-3.74C16 5.01 13.99 3 11.5 3S7 5.01 7 7.5c0 1.56.79 2.93 2 3.74zm9.84 4.63l-4.54-2.26c-.17-.07-.35-.11-.54-.11H13v-6c0-.83-.67-1.5-1.5-1.5S10 6.17 10 7v6.5c0 .28.22.5.5.5h.29c.17.52.5.96.94 1.28l4.54 2.26c.37.19.82.06 1.03-.29l.65-1.12c.2-.36.08-.82-.11-1.08z"/>
+                </svg>
+            </div>
+        </div>
+
+        <div class="onboarding-progress" id="onboardingProgress"></div>
+
+        <div class="onboarding-actions" id="onboardingActions">
+            <button class="onboarding-btn-skip" id="onboardingSkip">跳过引导</button>
+            <button class="onboarding-btn-next" id="onboardingNext">下一步</button>
+        </div>
+
+        <div class="onboarding-card" id="onboardingWelcome">
+            <div class="onboarding-card-emoji bounce">📖</div>
+            <h2>欢迎来到简阅</h2>
+            <p>一款简洁、干净的本地阅读器<br>让阅读回归纯粹</p>
+            <button class="onboarding-btn-primary" id="onboardingStart">开始引导</button>
+            <button class="onboarding-btn-text" id="onboardingWelcomeSkip">我已了解，直接开始</button>
+            <label class="onboarding-checkbox">
+                <input type="checkbox" id="onboardingDontShowWelcome" checked>
+                <span>下次不再显示引导</span>
+            </label>
+        </div>
+
+        <div class="onboarding-card hidden" id="onboardingFinish">
+            <div class="onboarding-card-emoji tada">🎉</div>
+            <h2>准备就绪！</h2>
+            <p>你已经掌握了所有技巧<br>导入一本书，开启阅读之旅吧</p>
+            <button class="onboarding-btn-primary" id="onboardingFinishBtn">开始阅读</button>
+            <label class="onboarding-checkbox">
+                <input type="checkbox" id="onboardingDontShowAgain" checked>
+                <span>下次不再显示引导</span>
+            </label>
+        </div>
+    </div>
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+    <script src="js/main.js"></script>
+</body>
+</html>
